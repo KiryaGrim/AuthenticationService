@@ -31,6 +31,11 @@ namespace AuthenticationService.Presentation
             builder.Services.AddMediatR(cfg =>
                 cfg.RegisterServicesFromAssembly(typeof(AuthenticationService.Application.Features.Login.LoginCommand).Assembly));
 
+            builder.Services.AddGrpc(options =>
+            {
+                options.Interceptors.Add<ExceptionInterceptor>();
+            });
+
             var app = builder.Build();
 
             app.MapGrpcService<AuthGrpcService>();
