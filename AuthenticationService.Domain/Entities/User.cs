@@ -24,5 +24,15 @@ namespace AuthenticationService.Domain.Entities
                 PasswordHash = passwordHash
             };
         }
+
+        public void UpdatePassword(string newPasswordHash)
+        {
+            if (string.IsNullOrWhiteSpace(newPasswordHash))
+            {
+                throw new ArgumentException("Хэш пароля не может быть пустым.");
+            }
+
+            PasswordHash = newPasswordHash;
+        }
     }
 }

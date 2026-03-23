@@ -12,10 +12,9 @@ namespace AuthenticationService.Application.Features.Register
 {
     public record RegisterCommand(string Email, string Password) : IRequest<Guid>;
 
-    internal sealed class RegisterCommandHandler(
-    IUserRepository userRepository,
-    IPasswordHasher passwordHasher,
-    IUnitOfWork unitOfWork) : IRequestHandler<RegisterCommand, Guid>
+    internal sealed class RegisterCommandHandler(IUserRepository userRepository,
+                                                 IPasswordHasher passwordHasher,
+                                                 IUnitOfWork unitOfWork) : IRequestHandler<RegisterCommand, Guid>
     {
         public async Task<Guid> Handle(RegisterCommand request, CancellationToken ct)
         {
