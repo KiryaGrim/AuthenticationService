@@ -1,4 +1,5 @@
 ﻿using AuthenticationService.Application.Features.ChangePassword;
+using AuthenticationService.Application.Features.ForgotPassword;
 using AuthenticationService.Application.Features.Login;
 using AuthenticationService.Application.Features.Register;
 using AuthenticationService.Presentation.Protos;
@@ -26,16 +27,29 @@ namespace AuthenticationService.Presentation.Services
             var command = new LoginCommand(request.Email, request.Password);
             var result = await mediator.Send(command);
 
-            return new LoginResponse { AccessToken = result.AccessToken.ToString(), RefreshToken = result.RefreshToken.ToString() };
+            return new LoginResponse
+            {
+                AccessToken = result.AccessToken,
+                RefreshToken = result.RefreshToken
+            };
         }
 
-        public override async Task<ChangePasswordResponse> ChangePassword(ChangePasswordRequest request, ServerCallContext context)
+        public override async Task<ChangePasswordResponse> ChangePassword(
+            ChangePasswordRequest request, ServerCallContext context)
         {
             var command = new ChangePasswordCommand(request.Email, request.OldPassword, request.NewPassword);
-
             var result = await mediator.Send(command);
 
             return new ChangePasswordResponse { Success = result };
+        }
+
+        public override async Task<RecoverPasswordResponse> RecoverPassword(
+            RecoverPasswordRequest request, ServerCallContext context)
+        {
+            var command = new RecoverPasswordCommand(request.Email);
+            var result = await mediator.Send(command);
+
+            return new RecoverPasswordResponse { Success = result };
         }
     }
 }

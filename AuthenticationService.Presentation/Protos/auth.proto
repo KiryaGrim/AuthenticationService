@@ -7,6 +7,7 @@ package auth;
 service Auth {
   rpc Register (RegisterRequest) returns (RegisterResponse);
   rpc Login (LoginRequest) returns (LoginResponse);
+  rpc RecoverPassword (RecoverPasswordRequest) returns (RecoverPasswordResponse);
   rpc ChangePassword (ChangePasswordRequest) returns (ChangePasswordResponse);
 }
 
@@ -27,6 +28,14 @@ message RegisterRequest {
 
 message RegisterResponse {
   string user_id = 1;
+}
+
+message RecoverPasswordRequest {
+    string email = 1;
+}
+
+message RecoverPasswordResponse {
+    bool success = 1;
 }
 
 message ChangePasswordRequest {

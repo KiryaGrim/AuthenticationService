@@ -13,6 +13,9 @@ namespace AuthenticationService.Domain.Entities
         public string PasswordHash { get; private set; } = string.Empty;
         public List<RefreshToken> RefreshTokens { get; private set; } = [];
 
+        public string? ResetPasswordToken { get; private set; }
+        public DateTime? ResetPasswordTokenExpiry { get; private set; }
+
         private User() { }
 
         public static User Create(string email, string passwordHash)
@@ -25,6 +28,18 @@ namespace AuthenticationService.Domain.Entities
             };
         }
 
+        public void GenerateResetToken(string token, DateTime expiry)
+        {
+            ResetPasswordToken = token;
+            ResetPasswordTokenExpiry = expiry;
+        }
+
+        public void ClearResetToken()
+        {
+            ResetPasswordToken = null;
+            ResetPasswordTokenExpiry = null;
+        }
+
         public void UpdatePassword(string newPasswordHash)
         {
             if (string.IsNullOrWhiteSpace(newPasswordHash))
@@ -33,6 +48,8 @@ namespace AuthenticationService.Domain.Entities
             }
 
             PasswordHash = newPasswordHash;
+
+            ClearResetToken();
         }
     }
 }

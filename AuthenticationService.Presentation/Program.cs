@@ -14,7 +14,7 @@ namespace AuthenticationService.Presentation
         {
             var builder = WebApplication.CreateBuilder(args);
 
-            builder.Services.AddGrpc();
+            builder.Services.AddGrpc(); 
 
             builder.Services.AddDbContext<AuthDbContext>(options =>
                 options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
@@ -24,9 +24,12 @@ namespace AuthenticationService.Presentation
             builder.Services.AddScoped<IPasswordHasher, PasswordHasher>();
             builder.Services.AddScoped<IJwtProvider, JwtProvider>();
             builder.Services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
+            builder.Services.AddScoped<IEmailService, EmailService>();
 
             builder.Services.Configure<JwtOptions>(
                 builder.Configuration.GetSection(nameof(JwtOptions)));
+            builder.Services.Configure<EmailSettings>(
+                builder.Configuration.GetSection("EmailSettings"));
 
             builder.Services.AddMediatR(cfg =>
                 cfg.RegisterServicesFromAssembly(typeof(AuthenticationService.Application.Features.Login.LoginCommand).Assembly));
