@@ -8,29 +8,30 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace AuthenticationService.Application.Features.ChangePassword
+namespace AuthenticationService.Application.Features.ResetPassword
 {
-    public record ChangePasswordCommand(string Email, string OldPassword, string NewPassword) : IRequest<bool>;
+    public record ResetPasswordCommand(string Email, string Token, string NewPassword) : IRequest<bool>;
 
-    internal sealed class ChangePasswordCommandHandler(
+    internal sealed class ResetPasswordCommandHandler(
         IUserRepository userRepository,
         IPasswordHasher passwordHasher,
-        IUnitOfWork unitOfWork) : IRequestHandler<ChangePasswordCommand, bool>
+        IUnitOfWork unitOfWork) : IRequestHandler<ResetPasswordCommand, bool>
     {
-        public async Task<bool> Handle(ChangePasswordCommand request, CancellationToken ct)
+        public async Task<bool> Handle(ResetPasswordCommand request, CancellationToken ct)
         {
             var user = await userRepository.GetByEmailAsync(request.Email, ct);
 
-            if (user is null || !passwordHasher.Verify(request.OldPassword, user.PasswordHash))
+            if (user is null ||
+                user.ResetPasswordToken != request.Token ||
+                user.ResetPasswordTokenExpiry < DateTime.UtcNow)
             {
-                throw new InvalidCredentialsException("Неверный email или старый пароль.");
+                return false;
             }
 
             var newHash = passwordHasher.Hash(request.NewPassword);
             user.UpdatePassword(newHash);
 
             await unitOfWork.SaveChangesAsync(ct);
-
             return true;
         }
     }

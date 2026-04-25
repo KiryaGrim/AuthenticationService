@@ -1,14 +1,52 @@
 syntax = "proto3";
 
 option csharp_namespace = "AuthenticationService.Presentation.Protos";
+import "google/api/annotations.proto";
 
 package auth;
 
 service Auth {
-  rpc Register (RegisterRequest) returns (RegisterResponse);
-  rpc Login (LoginRequest) returns (LoginResponse);
-  rpc RecoverPassword (RecoverPasswordRequest) returns (RecoverPasswordResponse);
-  rpc ChangePassword (ChangePasswordRequest) returns (ChangePasswordResponse);
+  rpc Register (RegisterRequest) returns (RegisterResponse) {
+    option (google.api.http) = {
+      post: "/api/auth/register"
+      body: "*"
+    };
+  }
+
+  rpc Login (LoginRequest) returns (LoginResponse){
+    option (google.api.http) = {
+      post: "/api/auth/login"
+      body: "*"
+    };
+  }
+
+  rpc RecoverPassword (RecoverPasswordRequest) returns (RecoverPasswordResponse) {
+    option (google.api.http) = {
+      post: "/api/auth/recover-password"
+      body: "*"
+    };
+  }
+
+  rpc ResetPassword (ResetPasswordRequest) returns (ResetPasswordResponse) {
+    option (google.api.http) = {
+      post: "/api/auth/reset-password"
+      body: "*"
+    };
+  }
+
+  rpc ChangePassword (ChangePasswordRequest) returns (ChangePasswordResponse) {
+    option (google.api.http) = {
+      post: "/api/auth/change-password"
+      body: "*"
+    };
+  }
+
+  rpc ConfirmEmail (ConfirmEmailRequest) returns (ConfirmEmailResponse) {
+    option (google.api.http) = {
+      post: "/api/auth/confirm-email"
+      body: "*"
+    };
+  }
 }
 
 message LoginRequest {
@@ -27,7 +65,7 @@ message RegisterRequest {
 }
 
 message RegisterResponse {
-  string user_id = 1;
+  bool success = 1;
 }
 
 message RecoverPasswordRequest {
@@ -38,12 +76,30 @@ message RecoverPasswordResponse {
     bool success = 1;
 }
 
-message ChangePasswordRequest {
+message ResetPasswordRequest {
     string email = 1;
-    string old_password = 2;
+    string token = 2;
     string new_password = 3;
 }
 
+message ResetPasswordResponse {
+    bool success = 1;
+}
+
+message ChangePasswordRequest {
+    string old_password = 1;
+    string new_password = 2;
+}
+
 message ChangePasswordResponse {
+    bool success = 1;
+}
+
+message ConfirmEmailRequest {
+    string email = 1;
+    string token = 2;
+}
+
+message ConfirmEmailResponse {
     bool success = 1;
 }

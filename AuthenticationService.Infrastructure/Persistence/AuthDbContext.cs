@@ -14,6 +14,7 @@ namespace AuthenticationService.Infrastructure.Persistence
     {
         public AuthDbContext(DbContextOptions<AuthDbContext> options) : base(options)
         {
+            AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
         }
 
         public DbSet<User> Users => Set<User>();
@@ -24,6 +25,11 @@ namespace AuthenticationService.Infrastructure.Persistence
             modelBuilder.ApplyConfigurationsFromAssembly(typeof(AuthDbContext).Assembly);
 
             base.OnModelCreating(modelBuilder);
+        }
+
+        public async Task SaveChangesAsync(CancellationToken cancellationToken = default)
+        {
+            await base.SaveChangesAsync(cancellationToken);
         }
     }
 }

@@ -9,5 +9,6 @@ namespace AuthenticationService.Application.Interfaces
     public interface IEmailService
     {
         Task SendResetPasswordEmailAsync(string to, string resetLink);
+        Task SendConfirmEmailAsync(string to, string confirmLink);
     }
 }

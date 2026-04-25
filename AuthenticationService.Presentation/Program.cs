@@ -14,8 +14,6 @@ namespace AuthenticationService.Presentation
         {
             var builder = WebApplication.CreateBuilder(args);
 
-            builder.Services.AddGrpc(); 
-
             builder.Services.AddDbContext<AuthDbContext>(options =>
                 options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
@@ -37,7 +35,8 @@ namespace AuthenticationService.Presentation
             builder.Services.AddGrpc(options =>
             {
                 options.Interceptors.Add<ExceptionInterceptor>();
-            });
+            })
+            .AddJsonTranscoding();
 
             var app = builder.Build();
 

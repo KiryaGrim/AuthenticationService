@@ -1,12 +1,12 @@
-﻿using AuthenticationService.Application.Features.ChangePassword;
-using AuthenticationService.Application.Features.ForgotPassword;
+﻿using AuthenticationService.Application.Features.ConfirmEmail;
 using AuthenticationService.Application.Features.Login;
+using AuthenticationService.Application.Features.RecoverPassword;
 using AuthenticationService.Application.Features.Register;
+using AuthenticationService.Application.Features.ResetPassword;
 using AuthenticationService.Presentation.Protos;
 using Grpc.Core;
 using MediatR;
 using LoginResponse = AuthenticationService.Presentation.Protos.LoginResponse;
-using ChangePasswordResponse = AuthenticationService.Presentation.Protos.ChangePasswordResponse;
 
 namespace AuthenticationService.Presentation.Services
 {
@@ -18,7 +18,16 @@ namespace AuthenticationService.Presentation.Services
             var command = new RegisterCommand(request.Email, request.Password);
             var result = await mediator.Send(command);
 
-            return new RegisterResponse { UserId = result.ToString() };
+            return new RegisterResponse { Success = result };
+        }
+
+        public override async Task<ConfirmEmailResponse> ConfirmEmail(
+            ConfirmEmailRequest request, ServerCallContext context)
+        {
+            var command = new ConfirmEmailCommand(request.Email, request.Token);
+            var result = await mediator.Send(command);
+
+            return new ConfirmEmailResponse { Success = result };
         }
 
         public override async Task<LoginResponse> Login(
@@ -34,13 +43,14 @@ namespace AuthenticationService.Presentation.Services
             };
         }
 
-        public override async Task<ChangePasswordResponse> ChangePassword(
-            ChangePasswordRequest request, ServerCallContext context)
+        public override async Task<ResetPasswordResponse> ResetPassword(ResetPasswordRequest request, ServerCallContext context)
         {
-            var command = new ChangePasswordCommand(request.Email, request.OldPassword, request.NewPassword);
-            var result = await mediator.Send(command);
+            var result = await mediator.Send(new ResetPasswordCommand(
+                request.Email,
+                request.Token,
+                request.NewPassword));
 
-            return new ChangePasswordResponse { Success = result };
+            return new ResetPasswordResponse { Success = result };
         }
 
         public override async Task<RecoverPasswordResponse> RecoverPassword(

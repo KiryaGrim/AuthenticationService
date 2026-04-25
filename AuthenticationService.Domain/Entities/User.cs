@@ -11,6 +11,12 @@ namespace AuthenticationService.Domain.Entities
         public Guid Id { get; init; }
         public string Email { get; private set; } = string.Empty;
         public string PasswordHash { get; private set; } = string.Empty;
+        public string Role { get; private set; } = string.Empty;
+        public bool IsEmailConfirmed { get; private set; } = false;
+
+        public string? ConfirmationToken { get; private set; }
+        public DateTime? ConfirmationTokenExpiry { get; private set; }
+
         public List<RefreshToken> RefreshTokens { get; private set; } = [];
 
         public string? ResetPasswordToken { get; private set; }
@@ -24,8 +30,23 @@ namespace AuthenticationService.Domain.Entities
             {
                 Id = Guid.NewGuid(),
                 Email = email,
-                PasswordHash = passwordHash
+                PasswordHash = passwordHash,
+                Role = "Intern",
+                IsEmailConfirmed = false
             };
+        }
+
+        public void GenerateConfirmationToken(string token, DateTime expiry)
+        {
+            ConfirmationToken = token;
+            ConfirmationTokenExpiry = expiry;
+        }
+
+        public void ConfirmEmail()
+        {
+            IsEmailConfirmed = true;
+            ConfirmationToken = null;
+            ConfirmationTokenExpiry = null;
         }
 
         public void GenerateResetToken(string token, DateTime expiry)

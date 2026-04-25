@@ -40,5 +40,31 @@ namespace AuthenticationService.Infrastructure.Authentication
 
             await smtpClient.SendMailAsync(mailMessage);
         }
+
+        public async Task SendConfirmEmailAsync(string to, string confirmLink)
+        {
+            using var smtpClient = new SmtpClient(_settings.SmtpServer)
+            {
+                Port = _settings.Port,
+                Credentials = new NetworkCredential(_settings.Username, _settings.Password),
+                EnableSsl = true,
+            };
+
+            var mailMessage = new MailMessage
+            {
+                From = new MailAddress(_settings.SenderEmail, _settings.SenderName),
+                Subject = "Регистрация",
+                Body = $@"
+                    <h3>Регистрация</h3>
+                    <p>Пожалуйста, перейдите по следующей ссылке, чтобы подтвердить адрес электронной почты:</p>
+                    <a href='{confirmLink}'>{confirmLink}</a>
+                    <p>Если вы не запрашивали регистрацию, просто проигнорируйте это письмо.</p>",
+                IsBodyHtml = true,
+            };
+
+            mailMessage.To.Add(to);
+
+            await smtpClient.SendMailAsync(mailMessage);
+        }
     }
 }

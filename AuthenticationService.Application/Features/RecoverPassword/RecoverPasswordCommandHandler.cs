@@ -7,7 +7,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace AuthenticationService.Application.Features.ForgotPassword
+namespace AuthenticationService.Application.Features.RecoverPassword
 {
     public record RecoverPasswordCommand(string Email) : IRequest<bool>;
 
@@ -27,7 +27,7 @@ namespace AuthenticationService.Application.Features.ForgotPassword
 
             await unitOfWork.SaveChangesAsync(ct);
 
-            var resetLink = $"http://localhost:3000/reset-password?token={token}&email={user.Email}";
+            var resetLink = $"http://localhost:7122/reset-password?token={token}&email={user.Email}";
             await emailService.SendResetPasswordEmailAsync(user.Email, resetLink);
 
             return true;
