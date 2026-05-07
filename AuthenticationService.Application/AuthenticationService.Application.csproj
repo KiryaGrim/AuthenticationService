@@ -18,10 +18,7 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="9.0.0" />
     <PackageReference Include="Microsoft.Extensions.Options" Version="9.0.0" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="9.0.2" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="Features\ChangePassword\" />
+    <PackageReference Include="Selenium.WebDriver" Version="4.43.0" />
   </ItemGroup>
 
 </Project>

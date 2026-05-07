@@ -1,28 +1,31 @@
-﻿using AuthenticationService.Application.Features.ConfirmEmail;
+﻿using AuthenticationService.Application.Features.ChangeProfile;
+using AuthenticationService.Application.Features.ConfirmEmail;
+using AuthenticationService.Application.Features.GetProfile;
 using AuthenticationService.Application.Features.Login;
 using AuthenticationService.Application.Features.RecoverPassword;
 using AuthenticationService.Application.Features.Register;
 using AuthenticationService.Application.Features.ResetPassword;
 using AuthenticationService.Presentation.Protos;
+using Google.Protobuf.WellKnownTypes;
 using Grpc.Core;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
 using LoginResponse = AuthenticationService.Presentation.Protos.LoginResponse;
 
 namespace AuthenticationService.Presentation.Services
 {
     public class AuthGrpcService(IMediator mediator) : Auth.AuthBase
     {
-        public override async Task<RegisterResponse> Register(
-            RegisterRequest request, ServerCallContext context)
+        public override async Task<RegisterResponse> Register(RegisterRequest request, ServerCallContext context)
         {
-            var command = new RegisterCommand(request.Email, request.Password);
+            var command = new RegisterCommand(request.LastName, request.FirstName, request.MiddleName, request.Email, request.Password);
             var result = await mediator.Send(command);
 
             return new RegisterResponse { Success = result };
         }
 
-        public override async Task<ConfirmEmailResponse> ConfirmEmail(
-            ConfirmEmailRequest request, ServerCallContext context)
+        public override async Task<ConfirmEmailResponse> ConfirmEmail(ConfirmEmailRequest request, ServerCallContext context)
         {
             var command = new ConfirmEmailCommand(request.Email, request.Token);
             var result = await mediator.Send(command);
@@ -60,6 +63,47 @@ namespace AuthenticationService.Presentation.Services
             var result = await mediator.Send(command);
 
             return new RecoverPasswordResponse { Success = result };
+        }
+
+        [Authorize]
+        public override async Task<GetProfileResponse> GetProfile(Empty request, ServerCallContext context)
+        {
+            var userId = GetUserIdFromContext(context);
+            var result = await mediator.Send(new GetProfileQuery(userId));
+
+            return new GetProfileResponse
+            {
+                LastName = result.LastName,
+                FirstName = result.FirstName,
+                MiddleName = result.MiddleName ?? "",
+                Email = result.Email
+            };
+        }
+
+        [Authorize]
+        public override async Task<ChangeProfileResponse> ChangeProfile(ChangeProfileRequest request, ServerCallContext context)
+        {
+            var userId = GetUserIdFromContext(context);
+
+            var result = await mediator.Send(new ChangeProfileCommand(
+                userId,
+                request.NewLastName,
+                request.NewFirstName,
+                request.NewMiddleName,
+                request.NewPassword));
+
+            return new ChangeProfileResponse { Success = result };
+        }
+
+        private Guid GetUserIdFromContext(ServerCallContext context)
+        {
+            var httpContext = context.GetHttpContext();
+            var claim = httpContext.User.FindFirst(ClaimTypes.NameIdentifier);
+
+            if (claim == null)
+                throw new RpcException(new Status(StatusCode.Unauthenticated, "User identity not found"));
+
+            return Guid.Parse(claim.Value);
         }
     }
 }

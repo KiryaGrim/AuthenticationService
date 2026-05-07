@@ -1,6 +1,7 @@
 using AuthenticationService.Domain.Exceptions;
 using Grpc.Core;
 using Grpc.Core.Interceptors;
+using System.ComponentModel.DataAnnotations;
 
 public class ExceptionInterceptor : Interceptor
 {
@@ -12,6 +13,14 @@ public class ExceptionInterceptor : Interceptor
         try
         {
             return await continuation(request, context);
+        }
+        catch (NotFoundException ex)
+        {
+            throw new RpcException(new Status(StatusCode.NotFound, ex.Message));
+        }
+        catch (ValidationException ex)
+        {
+            throw new RpcException(new Status(StatusCode.InvalidArgument, ex.Message));
         }
         catch (InvalidCredentialsException ex)
         {
@@ -27,7 +36,7 @@ public class ExceptionInterceptor : Interceptor
         }
         catch (Exception ex)
         {
-            throw new RpcException(new Status(StatusCode.Internal, ex.Message));
+            throw new RpcException(new Status(StatusCode.Internal, "Произошла внутренняя ошибка сервера."));
         }
     }
 }

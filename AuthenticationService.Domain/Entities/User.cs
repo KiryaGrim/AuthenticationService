@@ -9,6 +9,9 @@ namespace AuthenticationService.Domain.Entities
     public class User
     {
         public Guid Id { get; init; }
+        public string LastName { get; set; } = string.Empty;
+        public string FirstName { get; set; } = string.Empty;
+        public string? MiddleName { get; set; }
         public string Email { get; private set; } = string.Empty;
         public string PasswordHash { get; private set; } = string.Empty;
         public string Role { get; private set; } = string.Empty;
@@ -24,11 +27,14 @@ namespace AuthenticationService.Domain.Entities
 
         private User() { }
 
-        public static User Create(string email, string passwordHash)
+        public static User Create(string lastName, string firstName, string? middleName, string email, string passwordHash)
         {
             return new User
             {
                 Id = Guid.NewGuid(),
+                LastName = lastName,
+                FirstName = firstName,
+                MiddleName = middleName,
                 Email = email,
                 PasswordHash = passwordHash,
                 Role = "Intern",

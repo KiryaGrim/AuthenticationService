@@ -5,13 +5,9 @@ using MediatR;
 
 namespace AuthenticationService.Application.Features.Register
 {
-    public record RegisterCommand(string Email, string Password) : IRequest<bool>;
+    public record RegisterCommand(string LastName, string FirstName, string? MiddleName, string Email, string Password) : IRequest<bool>;
 
-    internal sealed class RegisterCommandHandler(
-        IUserRepository userRepository,
-        IPasswordHasher passwordHasher,
-        IUnitOfWork unitOfWork,
-        IEmailService emailService) : IRequestHandler<RegisterCommand, bool>
+    internal sealed class RegisterCommandHandler(IUserRepository userRepository, IPasswordHasher passwordHasher, IUnitOfWork unitOfWork, IEmailService emailService) : IRequestHandler<RegisterCommand, bool>
     {
         public async Task<bool> Handle(RegisterCommand request, CancellationToken ct)
         {
@@ -21,7 +17,7 @@ namespace AuthenticationService.Application.Features.Register
                 if (existing is not null) throw new Exception("Пользователь с таким email уже существует");
 
                 var passwordHash = passwordHasher.Hash(request.Password);
-                var user = User.Create(request.Email, passwordHash);
+                var user = User.Create(request.LastName, request.FirstName, request.MiddleName, request.Email, passwordHash);
 
                 var token = Guid.NewGuid().ToString();
                 user.GenerateConfirmationToken(token, DateTime.UtcNow.AddHours(24));

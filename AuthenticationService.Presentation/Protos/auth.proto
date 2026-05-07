@@ -2,6 +2,7 @@ syntax = "proto3";
 
 option csharp_namespace = "AuthenticationService.Presentation.Protos";
 import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
 
 package auth;
 
@@ -34,38 +35,45 @@ service Auth {
     };
   }
 
-  rpc ChangePassword (ChangePasswordRequest) returns (ChangePasswordResponse) {
-    option (google.api.http) = {
-      post: "/api/auth/change-password"
-      body: "*"
-    };
-  }
-
   rpc ConfirmEmail (ConfirmEmailRequest) returns (ConfirmEmailResponse) {
     option (google.api.http) = {
       post: "/api/auth/confirm-email"
       body: "*"
     };
   }
+
+  rpc GetProfile (google.protobuf.Empty) returns (GetProfileResponse) {
+    option (google.api.http) = { get: "/api/profile" };
+  }
+
+  rpc ChangeProfile (ChangeProfileRequest) returns (ChangeProfileResponse) {
+    option (google.api.http) = {
+      post: "/api/auth/change-password"
+      body: "*"
+    };
+  }
 }
 
 message LoginRequest {
-  string email = 1;
-  string password = 2;
+    string email = 1;
+    string password = 2;
 }
 
 message LoginResponse {
-  string access_token = 1;
-  string refresh_token = 2;
+    string access_token = 1;
+    string refresh_token = 2;
 }
 
 message RegisterRequest {
-  string email = 1;
-  string password = 2;
+    string last_name = 1;
+    string first_name = 2;
+    string middle_name = 3;
+    string email = 4;
+    string password = 5;
 }
 
 message RegisterResponse {
-  bool success = 1;
+    bool success = 1;
 }
 
 message RecoverPasswordRequest {
@@ -86,20 +94,29 @@ message ResetPasswordResponse {
     bool success = 1;
 }
 
-message ChangePasswordRequest {
-    string old_password = 1;
-    string new_password = 2;
-}
-
-message ChangePasswordResponse {
-    bool success = 1;
-}
-
 message ConfirmEmailRequest {
     string email = 1;
     string token = 2;
 }
 
 message ConfirmEmailResponse {
+    bool success = 1;
+}
+
+message GetProfileResponse {
+    string last_name = 1;
+    string first_name = 2;
+    string middle_name = 3;
+    string email = 4;
+}
+
+message ChangeProfileRequest {
+    string new_last_name = 1;
+    string new_first_name = 2;
+    string new_middle_name = 3;
+    string new_password = 4;
+}
+
+message ChangeProfileResponse {
     bool success = 1;
 }

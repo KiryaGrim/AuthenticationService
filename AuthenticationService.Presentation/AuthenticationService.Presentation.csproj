@@ -19,6 +19,7 @@
     <PackageReference Include="Grpc.AspNetCore" Version="2.57.0" />
     <PackageReference Include="MailKit" Version="4.16.0" />
     <PackageReference Include="MediatR" Version="14.1.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="8.0.26" />
     <PackageReference Include="Microsoft.Extensions.Options" Version="9.0.0" />
     <PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="1.22.1" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="9.0.2" />
@@ -32,9 +33,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Protobuf Include="Protos\auth.proto" GrpcServices="Both" AdditionalImportDirs="Protos" />
-	<Protobuf Include="Protos\google\api\http.proto" GrpcServices="None" ProtoRoot="Protos" CompileOutputs="false"/>
-	  <Protobuf Include="Protos\google\api\annotations.proto" GrpcServices="None" ProtoRoot="Protos" CompileOutputs="false"/>
+    <Protobuf Include="Protos\auth.proto" GrpcServices="Both" AdditionalImportDirs="Protos\" />
+	<Protobuf Include="Protos\google\api\http.proto" GrpcServices="None" ProtoRoot="Protos\" CompileOutputs="false" />
+	<Protobuf Include="Protos\google\api\annotations.proto" GrpcServices="None" ProtoRoot="Protos\" CompileOutputs="false" />
   </ItemGroup>
 
 </Project>

@@ -5,6 +5,9 @@ using AuthenticationService.Infrastructure.Persistence;
 using AuthenticationService.Infrastructure.Persistence.Repositories;
 using AuthenticationService.Presentation.Services;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
 
 namespace AuthenticationService.Presentation
 {
@@ -24,10 +27,25 @@ namespace AuthenticationService.Presentation
             builder.Services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
             builder.Services.AddScoped<IEmailService, EmailService>();
 
-            builder.Services.Configure<JwtOptions>(
-                builder.Configuration.GetSection(nameof(JwtOptions)));
-            builder.Services.Configure<EmailSettings>(
-                builder.Configuration.GetSection("EmailSettings"));
+            var jwtOptions = builder.Configuration.GetSection(nameof(JwtOptions)).Get<JwtOptions>();
+            builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection(nameof(JwtOptions)));
+            builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("EmailSettings"));
+
+            builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+                .AddJwtBearer(options =>
+                {
+                    options.TokenValidationParameters = new TokenValidationParameters
+                    {
+                        ValidateIssuer = false,
+                        ValidateAudience = false,
+                        ValidateLifetime = true,
+                        ValidateIssuerSigningKey = true,
+                        IssuerSigningKey = new SymmetricSecurityKey(
+                            Encoding.UTF8.GetBytes(jwtOptions!.SecretKey))
+                    };
+                });
+
+            builder.Services.AddAuthorization();
 
             builder.Services.AddMediatR(cfg =>
                 cfg.RegisterServicesFromAssembly(typeof(AuthenticationService.Application.Features.Login.LoginCommand).Assembly));
@@ -39,6 +57,11 @@ namespace AuthenticationService.Presentation
             .AddJsonTranscoding();
 
             var app = builder.Build();
+
+            app.UseRouting();
+
+            app.UseAuthentication();
+            app.UseAuthorization();
 
             app.MapGrpcService<AuthGrpcService>();
 

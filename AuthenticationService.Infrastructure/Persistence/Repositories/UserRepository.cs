@@ -16,5 +16,14 @@ namespace AuthenticationService.Infrastructure.Persistence.Repositories
 
         public async Task AddAsync(User user, CancellationToken ct) =>
             await context.Users.AddAsync(user, ct);
+
+        public async Task<User?> GetByIdAsync(Guid userId, CancellationToken ct) =>
+            await context.Users.FirstOrDefaultAsync(u => u.Id == userId, ct);
+
+        public async Task UpdateAsync(User user, CancellationToken ct)
+        {
+            context.Users.Update(user);
+            await context.SaveChangesAsync(ct);
+        }
     }
 }
