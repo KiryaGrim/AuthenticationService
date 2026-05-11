@@ -27,7 +27,7 @@ namespace AuthenticationService.Application.Features.RecoverPassword
 
             await unitOfWork.SaveChangesAsync(ct);
 
-            var resetLink = $"http://localhost:7122/reset-password?token={token}&email={user.Email}";
+            var resetLink = $"https://gnosix.ru/auth/reset-password?token={token}&email={user.Email}";
             await emailService.SendResetPasswordEmailAsync(user.Email, resetLink);
 
             return true;

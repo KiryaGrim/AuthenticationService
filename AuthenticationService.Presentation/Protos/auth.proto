@@ -48,10 +48,21 @@ service Auth {
 
   rpc ChangeProfile (ChangeProfileRequest) returns (ChangeProfileResponse) {
     option (google.api.http) = {
-      post: "/api/auth/change-password"
+      post: "/api/auth/change-profile"
       body: "*"
     };
   }
+
+  rpc Refresh (RefreshRequest) returns (LoginResponse) {
+    option (google.api.http) = {
+      post: "/api/auth/refresh"
+      body: "*"
+    };
+  }
+}
+
+message RefreshRequest {
+  string refresh_token = 1;
 }
 
 message LoginRequest {

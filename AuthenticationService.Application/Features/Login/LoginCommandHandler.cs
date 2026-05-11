@@ -2,6 +2,7 @@
 using AuthenticationService.Domain.Entities;
 using AuthenticationService.Domain.Exceptions;
 using AuthenticationService.Domain.Interfaces;
+using Grpc.Core;
 using MediatR;
 using System;
 using System.Collections.Generic;
@@ -27,12 +28,12 @@ namespace AuthenticationService.Application.Features.Login
 
             if (user is null || !passwordHasher.Verify(request.Password, user.PasswordHash))
             {
-                throw new UnauthorizedAccessException("Неверный логин или пароль");
+                throw new RpcException(new Status(StatusCode.Unauthenticated, "Неверный email или пароль"));
             }
 
             if (!user.IsEmailConfirmed)
             {
-                throw new UnauthorizedAccessException("Пожалуйста, подтвердите ваш Email перед входом");
+                throw new RpcException(new Status(StatusCode.Unauthenticated, "Пожалуйста, подтвердите ваш Email перед входом"));
             }
 
             var accessToken = jwtProvider.GenerateAccessToken(user);

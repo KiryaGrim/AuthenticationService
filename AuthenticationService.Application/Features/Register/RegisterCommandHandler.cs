@@ -25,7 +25,7 @@ namespace AuthenticationService.Application.Features.Register
                 await userRepository.AddAsync(user, ct);
                 await unitOfWork.SaveChangesAsync(ct);
 
-                var confirmationLink = $"http://localhost:7122/confirm-email?token={token}&email={user.Email}";
+                var confirmationLink = $"https://gnosix.ru/auth/confirm-email?token={token}&email={user.Email}";
                 await emailService.SendConfirmEmailAsync(user.Email, confirmationLink);
 
                 return true;

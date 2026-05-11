@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations.Schema;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -18,5 +19,7 @@ namespace AuthenticationService.Domain.Entities
         public bool IsActive => !IsRevoked && !IsExpired;
 
         public void Revoke() => IsRevoked = true;
+
+        public User User { get; set; } = null!;
     }
 }
