@@ -25,5 +25,8 @@ namespace AuthenticationService.Infrastructure.Persistence.Repositories
             context.Users.Update(user);
             await context.SaveChangesAsync(ct);
         }
+
+        public async Task<User?> GetByRoleAsync(string role, CancellationToken ct) =>
+            await context.Users.FirstOrDefaultAsync(u => u.Role == role, ct);
     }
 }

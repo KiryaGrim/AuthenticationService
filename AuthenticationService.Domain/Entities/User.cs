@@ -27,7 +27,7 @@ namespace AuthenticationService.Domain.Entities
 
         private User() { }
 
-        public static User Create(string lastName, string firstName, string? middleName, string email, string passwordHash)
+        public static User Create(string lastName, string firstName, string? middleName, string email, string passwordHash, string role)
         {
             return new User
             {
@@ -37,7 +37,7 @@ namespace AuthenticationService.Domain.Entities
                 MiddleName = middleName,
                 Email = email,
                 PasswordHash = passwordHash,
-                Role = "Intern",
+                Role = role,
                 IsEmailConfirmed = false
             };
         }

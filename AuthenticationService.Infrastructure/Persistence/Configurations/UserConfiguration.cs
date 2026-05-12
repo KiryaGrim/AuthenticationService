@@ -52,7 +52,7 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
             .HasColumnName("reset_password_token_expiry");
 
         builder.HasMany(u => u.RefreshTokens)
-            .WithOne()
+            .WithOne(rt => rt.User)
             .HasForeignKey(rt => rt.UserId)
             .OnDelete(DeleteBehavior.Cascade);
 

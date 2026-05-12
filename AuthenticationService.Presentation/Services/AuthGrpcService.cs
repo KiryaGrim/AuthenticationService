@@ -1,8 +1,11 @@
-﻿using AuthenticationService.Application.Features.ChangeProfile;
+﻿using AuthenticationService.Application.Features.AddMentor;
+using AuthenticationService.Application.Features.ChangeProfile;
 using AuthenticationService.Application.Features.ConfirmEmail;
+using AuthenticationService.Application.Features.EditMentor;
 using AuthenticationService.Application.Features.GetProfile;
 using AuthenticationService.Application.Features.Login;
 using AuthenticationService.Application.Features.RecoverPassword;
+using AuthenticationService.Application.Features.Refresh;
 using AuthenticationService.Application.Features.Register;
 using AuthenticationService.Application.Features.ResetPassword;
 using AuthenticationService.Presentation.Protos;
@@ -23,6 +26,30 @@ namespace AuthenticationService.Presentation.Services
             var result = await mediator.Send(command);
 
             return new RegisterResponse { Success = result };
+        }
+
+        [Authorize(Roles = "Admin")]
+        public override async Task<AddMentorResponse> AddMentor(AddMentorRequest request, ServerCallContext context)
+        {
+            var command = new AddMentorCommand(request.LastName, request.FirstName, request.MiddleName, request.Email, request.Password);
+            var result = await mediator.Send(command);
+
+            return new AddMentorResponse { Success = result };
+        }
+
+        [Authorize(Roles = "Admin")]
+        public override async Task<EditMentorResponse> EditMentor(EditMentorRequest request, ServerCallContext context)
+        {
+            var userId = GetUserIdFromContext(context);
+
+            var result = await mediator.Send(new EditMentorCommand(
+                userId,
+                request.NewLastName,
+                request.NewFirstName,
+                request.NewMiddleName,
+                request.NewPassword));
+
+            return new EditMentorResponse { Success = result };
         }
 
         public override async Task<ConfirmEmailResponse> ConfirmEmail(ConfirmEmailRequest request, ServerCallContext context)
@@ -104,6 +131,18 @@ namespace AuthenticationService.Presentation.Services
                 throw new RpcException(new Status(StatusCode.Unauthenticated, "User identity not found"));
 
             return Guid.Parse(claim.Value);
+        }
+
+        public override async Task<LoginResponse> Refresh(RefreshRequest request, ServerCallContext context)
+        {
+            var command = new RefreshTokenCommand(request.RefreshToken);
+            var result = await mediator.Send(command);
+
+            return new LoginResponse
+            {
+                AccessToken = result.AccessToken,
+                RefreshToken = result.RefreshToken
+            };
         }
     }
 }

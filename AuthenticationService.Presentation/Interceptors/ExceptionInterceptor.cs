@@ -14,6 +14,10 @@ public class ExceptionInterceptor : Interceptor
         {
             return await continuation(request, context);
         }
+        catch (RpcException)
+        {
+            throw;
+        }
         catch (NotFoundException ex)
         {
             throw new RpcException(new Status(StatusCode.NotFound, ex.Message));

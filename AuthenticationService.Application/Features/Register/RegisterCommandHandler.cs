@@ -17,7 +17,7 @@ namespace AuthenticationService.Application.Features.Register
                 if (existing is not null) throw new Exception("Пользователь с таким email уже существует");
 
                 var passwordHash = passwordHasher.Hash(request.Password);
-                var user = User.Create(request.LastName, request.FirstName, request.MiddleName, request.Email, passwordHash);
+                var user = User.Create(request.LastName, request.FirstName, request.MiddleName, request.Email, passwordHash, "Intern");
 
                 var token = Guid.NewGuid().ToString();
                 user.GenerateConfirmationToken(token, DateTime.UtcNow.AddHours(24));

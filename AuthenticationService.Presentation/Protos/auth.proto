@@ -59,10 +59,54 @@ service Auth {
       body: "*"
     };
   }
+
+  rpc GetMentors (GetMentorsRequest) returns (GetMentorsResponse) {
+    option (google.api.http) = {
+      post: "/api/mentors"
+      body: "*"
+    };
+  }
+
+  rpc AddMentor (AddMentorRequest) returns (AddMentorResponse) {
+    option (google.api.http) = {
+      post: "/api/mentors/add-mentor"
+      body: "*"
+    };
+  }
+
+  rpc EditMentor (EditMentorRequest) returns (EditMentorResponse) {
+    option (google.api.http) = {
+      post: "/api/mentors/edit-mentor"
+      body: "*"
+    };
+  }
+}
+
+message AddMentorRequest {
+    string last_name = 1;
+    string first_name = 2;
+    string middle_name = 3;
+    string email = 4;
+    string password = 5;
+}
+
+message AddMentorResponse {
+    bool success = 1;
+}
+
+message EditMentorRequest {
+    string new_last_name = 1;
+    string new_first_name = 2;
+    string new_middle_name = 3;
+    string new_password = 4;
+}
+
+message EditMentorResponse {
+    bool success = 1;
 }
 
 message RefreshRequest {
-  string refresh_token = 1;
+    string refresh_token = 1;
 }
 
 message LoginRequest {
@@ -130,4 +174,10 @@ message ChangeProfileRequest {
 
 message ChangeProfileResponse {
     bool success = 1;
+}
+
+message GetMentorsRequest {}
+
+message GetMentorsResponse {
+
 }

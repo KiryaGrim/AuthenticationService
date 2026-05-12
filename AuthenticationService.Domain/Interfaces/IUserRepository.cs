@@ -13,5 +13,6 @@ namespace AuthenticationService.Domain.Interfaces
         Task AddAsync(User user, CancellationToken ct);
         Task<User?> GetByIdAsync(Guid userId, CancellationToken ct);
         Task UpdateAsync(User user, CancellationToken ct);
+        Task<User?> GetByRoleAsync(string role, CancellationToken ct);
     }
 }

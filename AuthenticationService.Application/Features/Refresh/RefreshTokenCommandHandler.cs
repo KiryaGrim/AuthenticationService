@@ -2,12 +2,8 @@
 using AuthenticationService.Application.Interfaces;
 using AuthenticationService.Domain.Entities;
 using AuthenticationService.Domain.Interfaces;
+using AuthenticationService.Domain.Exceptions;
 using MediatR;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace AuthenticationService.Application.Features.Refresh
 {
@@ -37,18 +33,18 @@ namespace AuthenticationService.Application.Features.Refresh
             var existingToken = await _refreshTokenRepository.GetByTokenAsync(request.RefreshToken, ct);
 
             if (existingToken == null)
-                throw new Exception("Invalid refresh token");
+                throw new InvalidCredentialsException("Неверный токен обновления");
 
             if (existingToken.ExpiryDate < DateTime.UtcNow)
             {
                 await _refreshTokenRepository.DeleteAsync(existingToken, ct);
                 await _unitOfWork.SaveChangesAsync(ct);
-                throw new Exception("Refresh token expired");
+                throw new InvalidCredentialsException("Срок действия токена обновления истек");
             }
 
             var user = await _userRepository.GetByIdAsync(existingToken.UserId, ct);
             if (user == null)
-                throw new Exception("User not found");
+                throw new NotFoundException("Пользователь не найден");
 
             await _refreshTokenRepository.DeleteAsync(existingToken, ct);
 
