@@ -62,33 +62,33 @@ service Auth {
 
   rpc GetMentors (GetMentorsRequest) returns (GetMentorsResponse) {
     option (google.api.http) = { 
-      get: "/api/mentors" 
+      get: "/api/auth/mentors" 
     };
   }
 
   rpc GetMentor (GetMentorRequest) returns (GetMentorResponse) {
     option (google.api.http) = {
-      get: "/api/mentors/{id}"
+      get: "/api/auth/mentors/{id}"
     };
   }
 
   rpc AddMentor (AddMentorRequest) returns (AddMentorResponse) {
     option (google.api.http) = {
-      post: "/api/mentors"
+      post: "/api/auth/mentors"
       body: "*"
     };
   }
 
   rpc EditMentor (EditMentorRequest) returns (EditMentorResponse) {
     option (google.api.http) = {
-      put: "/api/mentors/{id}"
+      put: "/api/auth/mentors/{id}"
       body: "*"
     };
   }
 
   rpc DeleteMentor (DeleteMentorRequest) returns (google.protobuf.Empty) {
     option (google.api.http) = {
-      delete: "/api/mentors/{id}"
+      delete: "/api/auth/mentors/{id}"
     };
   }
 }
@@ -106,7 +106,7 @@ message GetMentorRequest {
 }
 
 message GetMentorResponse {
-    MentorItem mentors = 1;
+    MentorItem mentor = 1;
 }
 
 message DeleteMentorRequest {

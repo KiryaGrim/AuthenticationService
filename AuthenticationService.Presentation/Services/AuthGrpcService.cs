@@ -174,7 +174,7 @@ namespace AuthenticationService.Presentation.Services
 
             return new GetMentorResponse
             {
-                Mentors = new MentorItem
+                Mentor = new MentorItem
                 {
                     Id = result.Id.ToString(),
                     LastName = result.LastName,
