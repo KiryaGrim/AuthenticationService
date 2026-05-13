@@ -26,7 +26,19 @@ namespace AuthenticationService.Infrastructure.Persistence.Repositories
             await context.SaveChangesAsync(ct);
         }
 
-        public async Task<User?> GetByRoleAsync(string role, CancellationToken ct) =>
-            await context.Users.FirstOrDefaultAsync(u => u.Role == role, ct);
+        public async Task<List<User>> GetUsersByRoleAsync(string role, CancellationToken ct)
+        {
+            return await context.Users
+                .Where(u => u.Role == role)
+                .AsNoTracking()
+                .ToListAsync(ct);
+        }
+
+        public async Task<bool> DeleteAsync(User user, CancellationToken ct)
+        {
+            context.Users.Remove(user);
+            await context.SaveChangesAsync(ct);
+            return true;
+        }
     }
 }

@@ -11,8 +11,10 @@ namespace AuthenticationService.Domain.Interfaces
     {
         Task<User?> GetByEmailAsync(string email, CancellationToken ct);
         Task AddAsync(User user, CancellationToken ct);
+        Task<bool> DeleteAsync(User user, CancellationToken ct);
         Task<User?> GetByIdAsync(Guid userId, CancellationToken ct);
         Task UpdateAsync(User user, CancellationToken ct);
-        Task<User?> GetByRoleAsync(string role, CancellationToken ct);
+        //Task<User?> GetByRoleAsync(string role, CancellationToken ct);
+        Task<List<User>> GetUsersByRoleAsync(string role, CancellationToken ct);
     }
 }

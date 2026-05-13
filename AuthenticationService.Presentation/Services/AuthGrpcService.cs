@@ -1,7 +1,10 @@
 ﻿using AuthenticationService.Application.Features.AddMentor;
 using AuthenticationService.Application.Features.ChangeProfile;
 using AuthenticationService.Application.Features.ConfirmEmail;
+using AuthenticationService.Application.Features.DeleteMentor;
 using AuthenticationService.Application.Features.EditMentor;
+using AuthenticationService.Application.Features.GetMentor;
+using AuthenticationService.Application.Features.GetMentors;
 using AuthenticationService.Application.Features.GetProfile;
 using AuthenticationService.Application.Features.Login;
 using AuthenticationService.Application.Features.RecoverPassword;
@@ -40,10 +43,13 @@ namespace AuthenticationService.Presentation.Services
         [Authorize(Roles = "Admin")]
         public override async Task<EditMentorResponse> EditMentor(EditMentorRequest request, ServerCallContext context)
         {
-            var userId = GetUserIdFromContext(context);
+            if (!Guid.TryParse(request.Id, out var mentorId))
+            {
+                throw new RpcException(new Status(StatusCode.InvalidArgument, "Некорректный формат GUID ментора"));
+            }
 
             var result = await mediator.Send(new EditMentorCommand(
-                userId,
+                mentorId,
                 request.NewLastName,
                 request.NewFirstName,
                 request.NewMiddleName,
@@ -131,6 +137,70 @@ namespace AuthenticationService.Presentation.Services
                 throw new RpcException(new Status(StatusCode.Unauthenticated, "User identity not found"));
 
             return Guid.Parse(claim.Value);
+        }
+
+        public override async Task<GetMentorsResponse> GetMentors(GetMentorsRequest request, ServerCallContext context)
+        {
+            var mentors = await mediator.Send(new GetMentorsCommand(), context.CancellationToken);
+
+            var response = new GetMentorsResponse();
+
+            response.Mentors.AddRange(mentors.Select(m => new MentorItem
+            {
+                Id = m.Id.ToString(),
+                FirstName = m.FirstName,
+                LastName = m.LastName,
+                MiddleName = m.MiddleName,
+                Email = m.Email
+            }));
+
+            return response;
+        }
+
+        [Authorize(Roles = "Admin")]
+        public override async Task<GetMentorResponse> GetMentor(GetMentorRequest request, ServerCallContext context)
+        {
+            if (!Guid.TryParse(request.Id, out var mentorId))
+            {
+                throw new RpcException(new Status(StatusCode.InvalidArgument, "Некорректный формат GUID"));
+            }
+
+            var result = await mediator.Send(new GetMentorCommand(mentorId), context.CancellationToken);
+
+            if (result == null)
+            {
+                throw new RpcException(new Status(StatusCode.NotFound, "Ментор не найден"));
+            }
+
+            return new GetMentorResponse
+            {
+                Mentors = new MentorItem
+                {
+                    Id = result.Id.ToString(),
+                    LastName = result.LastName,
+                    FirstName = result.FirstName,
+                    MiddleName = result.MiddleName ?? string.Empty,
+                    Email = result.Email
+                }
+            };
+        }
+
+        [Authorize(Roles = "Admin")]
+        public override async Task<Empty> DeleteMentor(DeleteMentorRequest request, ServerCallContext context)
+        {
+            if (!Guid.TryParse(request.Id, out var mentorId))
+            {
+                throw new RpcException(new Status(StatusCode.InvalidArgument, "Некорректный формат GUID"));
+            }
+
+            var result = await mediator.Send(new DeleteMentorCommand(mentorId), context.CancellationToken);
+
+            if (!result)
+            {
+                throw new RpcException(new Status(StatusCode.NotFound, "Ментор не найден или роль не совпадает"));
+            }
+
+            return new Empty();
         }
 
         public override async Task<LoginResponse> Refresh(RefreshRequest request, ServerCallContext context)

@@ -29,7 +29,12 @@ namespace AuthenticationService.Application.Features.EditMentor
         public async Task<bool> Handle(EditMentorCommand request, CancellationToken ct)
         {
             var user = await _repository.GetByIdAsync(request.UserId, ct)
-                       ?? throw new NotFoundException("Пользователь не найден");
+                        ?? throw new NotFoundException("Ментор не найден");
+
+            if (user.Role != "Mentor")
+            {
+                throw new InvalidOperationException("Данный пользователь не является ментором");
+            }
 
             user.FirstName = request.FirstName;
             user.LastName = request.LastName;
@@ -42,7 +47,6 @@ namespace AuthenticationService.Application.Features.EditMentor
             }
 
             await _repository.UpdateAsync(user, ct);
-
             await _unitOfWork.SaveChangesAsync(ct);
 
             return true;
