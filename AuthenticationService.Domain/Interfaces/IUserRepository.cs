@@ -14,7 +14,7 @@ namespace AuthenticationService.Domain.Interfaces
         Task<bool> DeleteAsync(User user, CancellationToken ct);
         Task<User?> GetByIdAsync(Guid userId, CancellationToken ct);
         Task UpdateAsync(User user, CancellationToken ct);
-        //Task<User?> GetByRoleAsync(string role, CancellationToken ct);
+        Task<List<User>> GetUsersByIdsAsync(List<Guid> ids, CancellationToken ct);
         Task<List<User>> GetUsersByRoleAsync(string role, CancellationToken ct);
     }
 }

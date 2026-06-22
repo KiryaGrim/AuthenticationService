@@ -40,5 +40,12 @@ namespace AuthenticationService.Infrastructure.Persistence.Repositories
             await context.SaveChangesAsync(ct);
             return true;
         }
+
+        public async Task<List<User>> GetUsersByIdsAsync(List<Guid> ids, CancellationToken ct)
+        {
+            return await context.Users
+                .Where(u => ids.Contains(u.Id))
+                .ToListAsync(ct);
+        }
     }
 }

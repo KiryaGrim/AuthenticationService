@@ -91,6 +91,13 @@ service Auth {
       delete: "/api/auth/mentors/{id}"
     };
   }
+
+  rpc GetUsersByIds (GetUsersByIdsRequest) returns (GetUsersByIdsResponse) {
+    option (google.api.http) = { 
+      post: "/api/auth/users/batch" 
+      body: "*"
+    };
+  }
 }
 
 message MentorItem {
@@ -212,4 +219,19 @@ message GetMentorsRequest {}
 
 message GetMentorsResponse {
     repeated MentorItem mentors = 1;
+}
+
+message GetUsersByIdsRequest {
+    repeated string user_ids = 1;
+}
+
+message UserDetailsItem {
+    string id = 1;
+    string last_name = 2;
+    string first_name = 3;
+    string middle_name = 4;
+}
+
+message GetUsersByIdsResponse {
+    repeated UserDetailsItem users = 1;
 }

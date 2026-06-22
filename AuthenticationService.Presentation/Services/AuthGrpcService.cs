@@ -6,6 +6,7 @@ using AuthenticationService.Application.Features.EditMentor;
 using AuthenticationService.Application.Features.GetMentor;
 using AuthenticationService.Application.Features.GetMentors;
 using AuthenticationService.Application.Features.GetProfile;
+using AuthenticationService.Application.Features.GetUsersByIds;
 using AuthenticationService.Application.Features.Login;
 using AuthenticationService.Application.Features.RecoverPassword;
 using AuthenticationService.Application.Features.Refresh;
@@ -139,6 +140,7 @@ namespace AuthenticationService.Presentation.Services
             return Guid.Parse(claim.Value);
         }
 
+        [Authorize(Roles = "Admin")]
         public override async Task<GetMentorsResponse> GetMentors(GetMentorsRequest request, ServerCallContext context)
         {
             var mentors = await mediator.Send(new GetMentorsCommand(), context.CancellationToken);
@@ -213,6 +215,31 @@ namespace AuthenticationService.Presentation.Services
                 AccessToken = result.AccessToken,
                 RefreshToken = result.RefreshToken
             };
+        }
+
+        [Authorize]
+        public override async Task<GetUsersByIdsResponse> GetUsersByIds(GetUsersByIdsRequest request, ServerCallContext context)
+        {
+            var userIds = request.UserIds
+                .Select(id => Guid.TryParse(id, out var guid) ? guid : Guid.Empty)
+                .Where(guid => guid != Guid.Empty)
+                .ToList();
+
+            var query = new GetUsersByIdsCommand(userIds);
+
+            var usersDto = await mediator.Send(query, context.CancellationToken);
+
+            var response = new GetUsersByIdsResponse();
+
+            response.Users.AddRange(usersDto.Select(u => new UserDetailsItem
+            {
+                Id = u.Id.ToString(),
+                LastName = u.LastName,
+                FirstName = u.FirstName,
+                MiddleName = u.MiddleName
+            }));
+
+            return response;
         }
     }
 }
