@@ -65,7 +65,7 @@ namespace AuthenticationService.Presentation
 
             app.MapGrpcService<AuthGrpcService>();
 
-            app.MapGet("/", () => "Communication with gRPC endpoints must be made through a gRPC client.");
+            app.MapGet("/", () => "Communication with gRPC endpoints must be made through a gRPC client.");           
 
             app.Run();
         }
